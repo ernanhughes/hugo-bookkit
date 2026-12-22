@@ -10,6 +10,11 @@
   }
 
   function init(root) {
+    if (root.getAttribute('data-bookkit-carousel-ready') === 'true') {
+      return;
+    }
+    root.setAttribute('data-bookkit-carousel-ready', 'true');
+
     var track = root.querySelector('[data-bookkit-carousel-track]');
     if (!track) {
       return;

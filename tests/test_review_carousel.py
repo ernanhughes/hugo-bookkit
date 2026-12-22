@@ -239,7 +239,8 @@ Intro paragraph.
         self.assertIn("scroll-snap-type: x mandatory", css)
         self.assertIn("prefers-reduced-motion", css)
         self.assertIn(".bookkit-carousel.is-enhanced .bookkit-carousel__controls", css)
-        self.assertIn(".bookkit-carousel__track", self.review)
+        self.assertIn('rel="stylesheet"', self.review)
+        self.assertIn("bookkit-carousel", self.review)
 
     def test_book_covers_use_list_thumbnail_size(self):
         css = (ROOT / "assets/css/bookkit-carousel.css").read_text(encoding="utf-8")
@@ -249,16 +250,19 @@ Intro paragraph.
 
     def test_javascript_is_progressive_and_has_no_autoplay(self):
         script = next(value for key, value in self.pages.items() if "bookkit-carousel." in key and key.endswith(".js"))
-        for token in ("ArrowLeft", "ArrowRight", "scrollTo", "aria-current", "is-enhanced"):
+        for token in ("ArrowLeft", "ArrowRight", "scrollTo", "aria-current", "is-enhanced", "data-bookkit-carousel-ready"):
             self.assertIn(token, script)
         for token in ("setInterval", "setTimeout", "autoplay", "innerHTML"):
             self.assertNotIn(token, script)
 
-    def test_assets_are_emitted_once_per_page(self):
+    def test_assets_are_emitted_idempotently(self):
         self.assertEqual(self.review.count("data-bookkit-carousel-track"), 5)
-        self.assertEqual(len(re.findall(r"<script[^>]*bookkit-carousel[^>]*>", self.review)), 1)
-        styles = re.findall(r"<style>.*?</style>", self.review, re.S)
-        self.assertEqual(sum(1 for block in styles if ".bookkit-carousel" in block), 1)
+        script_sources = re.findall(r'<script src="([^"]*bookkit-carousel[^"]*)"', self.review)
+        self.assertGreaterEqual(len(script_sources), 1)
+        self.assertEqual(len(set(script_sources)), 1)
+        stylesheet_hrefs = re.findall(r'<link rel="stylesheet" href="([^"]*bookkit-carousel[^"]*)"', self.review)
+        self.assertGreaterEqual(len(stylesheet_hrefs), 1)
+        self.assertEqual(len(set(stylesheet_hrefs)), 1)
 
     def test_deterministic_rebuild(self):
         again, _ = self.build("repeat")

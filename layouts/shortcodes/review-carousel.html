@@ -218,15 +218,18 @@
 {{- $id := printf "bookkit-review-%s-%s-%d" (anchorize $type) (string $yearNum) .Ordinal -}}
 {{- $total := len $items -}}
 
-{{- if not ($page.Store.Get "bookkitReviewCarouselAssets") -}}
-  {{- $page.Store.Set "bookkitReviewCarouselAssets" true -}}
-  {{- with resources.Get "css/bookkit-carousel.css" -}}
-<style>{{ .Content | safeCSS }}</style>
-  {{- end -}}
-  {{- with resources.Get "js/bookkit-carousel.js" -}}
-    {{- $js := . | fingerprint -}}
+{{- /* Assets are emitted on every render, not guarded by .Page.Store.
+     Hugo reuses pages across incremental rebuilds, so a stored "already
+     emitted" flag suppresses the CSS/JS on later renders. Repeated
+     fingerprinted <link> and <script> tags are harmless: the browser fetches
+     each URL once and the carousel script ignores already-initialized roots. */ -}}
+{{- with resources.Get "css/bookkit-carousel.css" -}}
+  {{- $css := . | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+{{- end -}}
+{{- with resources.Get "js/bookkit-carousel.js" -}}
+  {{- $js := . | fingerprint -}}
 <script src="{{ $js.RelPermalink }}" defer></script>
-  {{- end -}}
 {{- end -}}
 
 <section class="bookkit-carousel bookkit-carousel--{{ $kind }}" data-bookkit-carousel aria-labelledby="{{ $id }}-title">
