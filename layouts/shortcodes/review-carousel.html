@@ -1,0 +1,264 @@
+{{- /*
+  review-carousel - a reusable, static-first carousel for annual reviews,
+  book-series pages, monthly summaries and application showcases.
+
+  It collects real Hugo pages from the site's own content records. Nothing is
+  invented: titles, dates, descriptions, images and links come from page
+  metadata. Empty pages and the page that contains the shortcode are skipped.
+
+  Params:
+    year         (optional) four-digit year; defaults to the current year
+    type         (optional) fiction | nonfiction | books | posts | applications
+                 (default "books"); any other value is treated as a section name
+    section      (optional) comma-separated section names, overriding type
+    title        (optional) heading override
+    limit        (optional) maximum number of items
+    order        (optional) date-desc (default) | date-asc | title
+    includeEmpty (optional) "true" to keep pages with no body text
+
+  Front matter understood on collected pages:
+    fiction = true / nonfiction = true  explicit book classification
+    book_type, genre, categories, tags, series  also classify fiction
+    thumbnail, image, cover, cover_image, screenshot, og_image, featured_image
+    bookkit_review_exclude = true  keep a page out of every review carousel
+
+  Usage:
+    {{< review-carousel year="2026" type="fiction" >}}
+    {{< review-carousel year="2026" type="posts" >}}
+*/ -}}
+{{- $page := .Page -}}
+{{- $site := $page.Site -}}
+{{- $year := .Get "year" | default (now.Format "2006") -}}
+{{- $yearNum := int $year -}}
+{{- $type := lower (trim (.Get "type" | default "books") " ") -}}
+{{- $sectionParam := trim (.Get "section" | default "") " " -}}
+{{- $limit := int (.Get "limit" | default 0) -}}
+{{- $order := lower (.Get "order" | default "date-desc") -}}
+{{- $includeEmpty := eq (lower (.Get "includeEmpty" | default "false")) "true" -}}
+
+{{- $kind := "item" -}}
+{{- if in (slice "fiction" "nonfiction" "book" "books") $type -}}
+  {{- $kind = "book" -}}
+{{- else if in (slice "post" "posts" "article" "articles" "blog") $type -}}
+  {{- $kind = "post" -}}
+{{- else if in (slice "application" "applications" "app" "apps" "solution" "solutions" "product" "products") $type -}}
+  {{- $kind = "application" -}}
+{{- end -}}
+
+{{- $sections := slice -}}
+{{- if $sectionParam -}}
+  {{- range split $sectionParam "," -}}
+    {{- $name := trim . " " -}}
+    {{- if $name -}}
+      {{- with $site.GetPage $name -}}{{- $sections = $sections | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if eq $kind "book" -}}
+  {{- with $site.GetPage "books" -}}{{- $sections = $sections | append . -}}{{- end -}}
+{{- else if eq $kind "post" -}}
+  {{- with $site.GetPage "post" -}}{{- $sections = $sections | append . -}}{{- end -}}
+{{- else if eq $kind "application" -}}
+  {{- range (slice "solutions" "products") -}}
+    {{- with $site.GetPage . -}}{{- $sections = $sections | append . -}}{{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with $site.GetPage $type -}}{{- $sections = $sections | append . -}}{{- end -}}
+{{- end -}}
+
+{{- $raw := slice -}}
+{{- range $section := $sections -}}
+  {{- range $section.RegularPages -}}{{- $raw = $raw | append . -}}{{- end -}}
+  {{- range $section.Sections -}}{{- $raw = $raw | append . -}}{{- end -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- $seen := slice -}}
+{{- range $candidate := $raw -}}
+  {{- $p := $candidate -}}
+  {{- $key := $p.RelPermalink -}}
+  {{- if not (in $seen $key) -}}
+    {{- $seen = $seen | append $key -}}
+    {{- $date := $p.Date -}}
+    {{- if $date.IsZero -}}{{- $date = $p.PublishDate -}}{{- end -}}
+    {{- $ok := and (not $date.IsZero) (eq $date.Year $yearNum) (ne $key $page.RelPermalink) -}}
+    {{- if and $ok (not $includeEmpty) -}}
+      {{- $ok = or $p.IsSection (ne (trim $p.RawContent " \n\r\t") "") -}}
+    {{- end -}}
+    {{- if and $ok ($p.Param "bookkit_review_exclude") -}}{{- $ok = false -}}{{- end -}}
+
+    {{- if and $ok (in (slice "fiction" "nonfiction") $type) -}}
+      {{- $fiction := false -}}
+      {{- if eq $p.Params.fiction true -}}{{- $fiction = true -}}{{- end -}}
+      {{- if eq $p.Params.nonfiction true -}}{{- $fiction = false -}}{{- end -}}
+      {{- $terms := slice -}}
+      {{- range $paramKey := slice "book_type" "genre" "categories" "tags" "series" -}}
+        {{- with $p.Param $paramKey -}}
+          {{- if reflect.IsSlice . -}}
+            {{- range . -}}{{- $terms = $terms | append (lower (string .)) -}}{{- end -}}
+          {{- else -}}
+            {{- $terms = $terms | append (lower (string .)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range $terms -}}
+        {{- if in (slice "fiction" "novel" "novella" "short story" "short stories" "science fiction" "fantasy" "literary fiction") . -}}
+          {{- $fiction = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if eq $type "fiction" -}}{{- $ok = $fiction -}}{{- else -}}{{- $ok = not $fiction -}}{{- end -}}
+    {{- end -}}
+
+    {{- if $ok -}}
+      {{- $itemKind := $kind -}}
+      {{- if eq $p.Section "books" -}}{{- $itemKind = "book" -}}
+      {{- else if eq $p.Section "post" -}}{{- $itemKind = "post" -}}
+      {{- else if in (slice "solutions" "products") $p.Section -}}{{- $itemKind = "application" -}}{{- end -}}
+
+      {{- $image := "" -}}
+      {{- $imageReady := false -}}
+      {{- if eq $itemKind "book" -}}
+        {{- $image = partial "bookkit/book-cover-path.html" $p -}}
+      {{- else -}}
+        {{- range $paramKey := slice "thumbnail" "image" "cover" "cover_image" "screenshot" "og_image" "featured_image" -}}
+          {{- if not $image -}}
+            {{- with $p.Param $paramKey -}}
+              {{- if reflect.IsMap . -}}
+                {{- with .src -}}{{- $image = . -}}{{- end -}}
+              {{- else if reflect.IsSlice . -}}
+                {{- with index . 0 -}}{{- $image = . -}}{{- end -}}
+              {{- else -}}
+                {{- $image = . -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if not $image -}}
+          {{- with $p.Resources.GetMatch "{cover,thumbnail,featured,screenshot,og}*" -}}
+            {{- $image = .RelPermalink -}}
+            {{- $imageReady = true -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if and $image (hasPrefix $image $p.RelPermalink) -}}
+        {{- $imageReady = true -}}
+      {{- end -}}
+      {{- if and $image (not $imageReady) -}}
+        {{- with $p.Resources.GetMatch (string $image) -}}
+          {{- $image = .RelPermalink -}}
+          {{- $imageReady = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if and $image (not $imageReady) -}}
+        {{- if not (or (hasPrefix $image "http://") (hasPrefix $image "https://") (hasPrefix $image "//")) -}}
+          {{- if hasPrefix $image "/" -}}
+            {{- $image = strings.TrimPrefix "/" $image | relURL -}}
+          {{- else -}}
+            {{- $image = $image | relURL -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- $description := "" -}}
+      {{- if eq $itemKind "book" -}}
+        {{- $description = $p.Description | default $p.Params.subtitle -}}
+      {{- else if eq $itemKind "application" -}}
+        {{- $description = $p.Params.lead | default $p.Description -}}
+      {{- else -}}
+        {{- $description = $p.Description -}}
+      {{- end -}}
+      {{- if not $description -}}{{- $description = $p.Summary -}}{{- end -}}
+      {{- $description = $description | plainify | htmlUnescape | strings.TrimSpace | truncate 180 -}}
+
+      {{- $items = $items | append (dict
+          "page" $p
+          "kind" $itemKind
+          "image" $image
+          "description" $description
+          "date" $date
+          "title" $p.Title
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if eq $order "title" -}}
+  {{- $items = sort $items "title" -}}
+{{- else if eq $order "date-asc" -}}
+  {{- $items = sort $items "date" -}}
+{{- else -}}
+  {{- $items = sort $items "date" "desc" -}}
+{{- end -}}
+{{- if gt $limit 0 -}}{{- $items = first $limit $items -}}{{- end -}}
+
+{{- $typeKeys := dict
+    "fiction" "bookkit_review_type_fiction"
+    "nonfiction" "bookkit_review_type_nonfiction"
+    "books" "bookkit_review_type_books"
+    "book" "bookkit_review_type_books"
+    "posts" "bookkit_review_type_posts"
+    "post" "bookkit_review_type_posts"
+    "articles" "bookkit_review_type_posts"
+    "article" "bookkit_review_type_posts"
+    "blog" "bookkit_review_type_posts"
+    "applications" "bookkit_review_type_applications"
+    "application" "bookkit_review_type_applications"
+    "apps" "bookkit_review_type_applications"
+    "app" "bookkit_review_type_applications"
+    "solutions" "bookkit_review_type_applications"
+    "solution" "bookkit_review_type_applications"
+    "products" "bookkit_review_type_applications"
+    "product" "bookkit_review_type_applications"
+-}}
+{{- $title := .Get "title" -}}
+{{- if not $title -}}
+  {{- with index $typeKeys $type -}}{{- $title = i18n . -}}{{- end -}}
+{{- end -}}
+{{- if not $title -}}{{- $title = humanize $type -}}{{- end -}}
+
+{{- $id := printf "bookkit-review-%s-%s-%d" (anchorize $type) (string $yearNum) .Ordinal -}}
+{{- $total := len $items -}}
+
+{{- if not ($page.Store.Get "bookkitReviewCarouselAssets") -}}
+  {{- $page.Store.Set "bookkitReviewCarouselAssets" true -}}
+  {{- with resources.Get "css/bookkit-carousel.css" -}}
+<style>{{ .Content | safeCSS }}</style>
+  {{- end -}}
+  {{- with resources.Get "js/bookkit-carousel.js" -}}
+    {{- $js := . | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" defer></script>
+  {{- end -}}
+{{- end -}}
+
+<section class="bookkit-carousel bookkit-carousel--{{ $kind }}" data-bookkit-carousel aria-labelledby="{{ $id }}-title">
+  <header class="bookkit-carousel__header">
+    <h2 class="bookkit-carousel__title" id="{{ $id }}-title">{{ $title }}</h2>
+    <p class="bookkit-carousel__count">{{ i18n "bookkit_review_total" (dict "Count" $total) }}</p>
+  </header>
+  {{- if gt $total 0 }}
+  <div class="bookkit-carousel__viewport" role="region" aria-roledescription="carousel" aria-label="{{ $title }}">
+    <ol class="bookkit-carousel__track" id="{{ $id }}-track" data-bookkit-carousel-track tabindex="0" aria-describedby="{{ $id }}-hint">
+      {{- range $index, $item := $items -}}
+        {{- partial "bookkit/review-carousel/card.html" (dict
+            "page" $item.page
+            "kind" $item.kind
+            "image" $item.image
+            "description" $item.description
+            "date" $item.date
+            "index" (add $index 1)
+            "total" $total
+        ) -}}
+      {{- end }}
+    </ol>
+  </div>
+  <div class="bookkit-carousel__controls">
+    <div class="bookkit-carousel__buttons">
+      <button type="button" class="bookkit-carousel__button" data-bookkit-carousel-prev aria-controls="{{ $id }}-track" aria-label="{{ i18n "bookkit_review_previous" (dict "Title" $title) }}" disabled><span aria-hidden="true">←</span></button>
+      <button type="button" class="bookkit-carousel__button" data-bookkit-carousel-next aria-controls="{{ $id }}-track" aria-label="{{ i18n "bookkit_review_next" (dict "Title" $title) }}"><span aria-hidden="true">→</span></button>
+    </div>
+    <p class="bookkit-carousel__position" data-bookkit-carousel-position data-template="{{ i18n "bookkit_review_position_template" }}" aria-live="polite" aria-atomic="true">{{ i18n "bookkit_review_position" (dict "Current" 1 "Total" $total) }}</p>
+  </div>
+  <p class="bookkit-carousel__hint" id="{{ $id }}-hint">{{ i18n "bookkit_review_hint" }}</p>
+  {{- else }}
+  <p class="bookkit-carousel__empty">{{ i18n "bookkit_review_empty" (dict "Year" $year) }}</p>
+  {{- end }}
+</section>

@@ -1,6 +1,7 @@
 ---
 title: "A Small BookKit Book"
 description: "A two-chapter fixture used to verify the reusable Hugo module."
+date: 2026-01-01
 publication_status: published
 weight: 10
 stores:

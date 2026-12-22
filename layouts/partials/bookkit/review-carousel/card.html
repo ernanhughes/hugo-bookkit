@@ -1,0 +1,43 @@
+{{- /* One slide in a BookKit review carousel.
+   Input (dict):
+     page        Page   the linked page (required)
+     kind        string book | post | application | item
+     image       string already-normalized image URL, or ""
+     description string plain-text summary, or ""
+     index       int    1-based slide number
+     total       int    number of slides
+*/ -}}
+{{- $page := .page -}}
+{{- $kind := .kind | default "item" -}}
+{{- $image := .image -}}
+{{- $description := .description -}}
+{{- $date := .date | default $page.Date -}}
+{{- $index := .index -}}
+{{- $total := .total -}}
+{{- $linkKey := "bookkit_review_open" -}}
+{{- if eq $kind "book" -}}
+  {{- $linkKey = "bookkit_review_read_book" -}}
+{{- else if eq $kind "post" -}}
+  {{- $linkKey = "bookkit_review_read_post" -}}
+{{- else if eq $kind "application" -}}
+  {{- $linkKey = "bookkit_review_open_app" -}}
+{{- end -}}
+<li class="bookkit-carousel__slide" role="group" aria-roledescription="slide" aria-label="{{ $index }} of {{ $total }}">
+  <article class="bookkit-carousel__card{{ if not $image }} bookkit-carousel__card--no-media{{ end }}">
+    {{- with $image }}
+    <a class="bookkit-carousel__media" href="{{ $page.RelPermalink }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ . }}" alt="" loading="lazy" decoding="async">
+    </a>
+    {{- end }}
+    <div class="bookkit-carousel__body">
+      {{- if not $date.IsZero }}
+      <p class="bookkit-carousel__meta"><time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format ":date_medium" }}</time></p>
+      {{- end }}
+      <h3 class="bookkit-carousel__item-title"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
+      {{- with $description }}
+      <p class="bookkit-carousel__description">{{ . }}</p>
+      {{- end }}
+      <a class="bookkit-carousel__link" href="{{ $page.RelPermalink }}">{{ i18n $linkKey }} →</a>
+    </div>
+  </article>
+</li>

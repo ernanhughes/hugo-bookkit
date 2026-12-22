@@ -230,6 +230,24 @@ by `--bookkit-*` variables), so consumers brand it without forking markup.
 Per-call flags `showStatus`, `showStores` and `showFormats` fall back to
 `[params.bookkit]` of the same names.
 
+## Review carousel
+
+A reusable, static-first carousel for annual reviews, series pages, monthly
+summaries and application showcases. It collects real pages by year and type,
+so titles, dates, descriptions, images and links stay in one place:
+
+```gohtml
+{{< review-carousel year="2026" type="fiction" >}}
+{{< review-carousel year="2026" type="nonfiction" >}}
+{{< review-carousel year="2026" type="posts" >}}
+{{< review-carousel year="2026" type="applications" >}}
+```
+
+The track scrolls natively without JavaScript; the enhancement adds
+previous/next controls, a position indicator and arrow-key navigation, with no
+automatic advancement. See [Review carousel](docs/review-carousel.md) for
+parameters, metadata rules and accessibility notes.
+
 ## Error pages
 
 Bookkit supplies a `layouts/404.html` template with links back to the home page,

@@ -84,3 +84,51 @@ other = "浏览示例 →"
 
 [bookkit_examples_title]
 other = "{{ .Book }}示例"
+
+[bookkit_review_type_fiction]
+other = "虚构类图书"
+
+[bookkit_review_type_nonfiction]
+other = "非虚构类图书"
+
+[bookkit_review_type_books]
+other = "图书"
+
+[bookkit_review_type_posts]
+other = "博客文章"
+
+[bookkit_review_type_applications]
+other = "应用"
+
+[bookkit_review_total]
+other = "共 {{ .Count }} 项"
+
+[bookkit_review_previous]
+other = "上一项：{{ .Title }}"
+
+[bookkit_review_next]
+other = "下一项：{{ .Title }}"
+
+[bookkit_review_position]
+other = "第 {{ .Current }} 项，共 {{ .Total }} 项"
+
+[bookkit_review_position_template]
+other = "{current} / {total}"
+
+[bookkit_review_hint]
+other = "滑动、滚动或使用方向键浏览。"
+
+[bookkit_review_empty]
+other = "{{ .Year }} 年此类别没有发布内容。"
+
+[bookkit_review_open]
+other = "打开"
+
+[bookkit_review_read_book]
+other = "阅读本书"
+
+[bookkit_review_read_post]
+other = "阅读文章"
+
+[bookkit_review_open_app]
+other = "打开应用"

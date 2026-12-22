@@ -5,6 +5,22 @@ All notable changes to Hugo Bookkit will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.7.0] - 2026-12-22
+
+### Added
+- `review-carousel` shortcode for annual reviews, book-series pages, monthly
+  summaries and application showcases. It collects pages by year and type
+  from existing content metadata (title, date, description, cover/thumbnail,
+  permalink), classifies books as fiction or nonfiction from declared
+  metadata, combines solutions and products for applications, and excludes
+  empty pages and the page containing the shortcode.
+- Static-first carousel assets (`bookkit-carousel.css`,
+  `bookkit-carousel.js`): native scroll-snap track with a no-JavaScript
+  fallback, previous/next controls, position indicator, keyboard navigation,
+  lazy images and no automatic advancement.
+- Example-site demo, `docs/review-carousel.md`, README section and
+  `tests/test_review_carousel.py` fixture coverage.
+
 ## [v0.6.1] - 2026-11-13
 
 ### Fixed

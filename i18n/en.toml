@@ -85,3 +85,53 @@ other = "Browse Examples →"
 
 [bookkit_examples_title]
 other = "{{ .Book }} examples"
+
+[bookkit_review_type_fiction]
+other = "Fiction books"
+
+[bookkit_review_type_nonfiction]
+other = "Nonfiction books"
+
+[bookkit_review_type_books]
+other = "Books"
+
+[bookkit_review_type_posts]
+other = "Blog posts"
+
+[bookkit_review_type_applications]
+other = "Applications"
+
+[bookkit_review_total]
+one = "1 total"
+other = "{{ .Count }} total"
+
+[bookkit_review_previous]
+other = "Previous {{ .Title }} item"
+
+[bookkit_review_next]
+other = "Next {{ .Title }} item"
+
+[bookkit_review_position]
+other = "{{ .Current }} of {{ .Total }}"
+
+[bookkit_review_position_template]
+other = "{current} of {total}"
+
+[bookkit_review_hint]
+other = "Swipe, scroll or use the arrow keys to browse."
+
+[bookkit_review_empty]
+other = "Nothing published in this category in {{ .Year }}."
+
+[bookkit_review_open]
+other = "Open"
+
+[bookkit_review_read_book]
+other = "Read the book"
+
+[bookkit_review_read_post]
+other = "Read the article"
+
+[bookkit_review_open_app]
+other = "Open the application"
+
