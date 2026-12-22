@@ -5,6 +5,14 @@ All notable changes to Hugo Bookkit will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v0.7.1] - 2026-12-22
+
+### Fixed
+- Review carousel book covers now match the books list instead of filling a
+  large hero box: a 120px-wide `2/3` thumbnail on desktop and an 80px thumbnail
+  beside the text on mobile. The cover keeps its aspect ratio, loses the heavy
+  media frame, and gains the list view's soft shadow.
+
 ## [v0.7.0] - 2026-12-22
 
 ### Added

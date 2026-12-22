@@ -103,6 +103,23 @@
   object-fit: contain;
 }
 
+/* Book covers follow the books list: a 120px thumbnail on desktop and an
+   80px thumbnail beside the text on mobile, never a full-width hero. */
+.bookkit-carousel--book {
+  --bookkit-carousel-media-width: 7.5rem;
+}
+
+.bookkit-carousel--book .bookkit-carousel__media {
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.bookkit-carousel--book .bookkit-carousel__media img {
+  border-radius: 4px;
+}
+
 .bookkit-carousel--post .bookkit-carousel__media,
 .bookkit-carousel--application .bookkit-carousel__media {
   aspect-ratio: 16 / 9;
@@ -254,6 +271,19 @@
 
   .bookkit-carousel__header {
     align-items: flex-start;
+  }
+
+  .bookkit-carousel--book {
+    --bookkit-carousel-media-width: 5rem;
+  }
+
+  .bookkit-carousel--book .bookkit-carousel__card {
+    grid-template-columns: var(--bookkit-carousel-media-width) minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .bookkit-carousel--book .bookkit-carousel__media {
+    aspect-ratio: 2 / 3;
   }
 }
 

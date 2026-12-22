@@ -241,6 +241,12 @@ Intro paragraph.
         self.assertIn(".bookkit-carousel.is-enhanced .bookkit-carousel__controls", css)
         self.assertIn(".bookkit-carousel__track", self.review)
 
+    def test_book_covers_use_list_thumbnail_size(self):
+        css = (ROOT / "assets/css/bookkit-carousel.css").read_text(encoding="utf-8")
+        self.assertIn("--bookkit-carousel-media-width: 7.5rem", css)
+        self.assertIn("--bookkit-carousel-media-width: 5rem", css)
+        self.assertIn("aspect-ratio: 2 / 3", css)
+
     def test_javascript_is_progressive_and_has_no_autoplay(self):
         script = next(value for key, value in self.pages.items() if "bookkit-carousel." in key and key.endswith(".js"))
         for token in ("ArrowLeft", "ArrowRight", "scrollTo", "aria-current", "is-enhanced"):
